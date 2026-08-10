@@ -1,123 +1,106 @@
-# Client Project Tracker
+# Client Project Tracker - Full Stack Technical Assessment
 
-A full-stack web application for a digital agency to track client projects, monitor progress, and manage priorities.
+## 🔗 Deliverables & Repository Link
+
+* **GitHub Repository**: [https://github.com/FreeDirt/task-management-app](https://github.com/FreeDirt/task-management-app)
 
 ---
 
 ## 🚀 Technology Choices
 
-| Layer      | Technology      | Reason                                                                          |
-|------------|-----------------|---------------------------------------------------------------------------------|
-| Backend    | Laravel 11      | Robust PHP framework with excellent ORM, validation, and REST API support       |
-| Database   | MariaDB 11      | Drop-in MySQL replacement; performant, open-source, Docker-friendly             |
-| Frontend   | Vanilla HTML/CSS/JS | Lightweight, zero-build-step; fully self-contained in a single Blade view  |
-| Web Server | Nginx (Alpine)  | Fast, lightweight reverse proxy routing HTTP → PHP-FPM                         |
-| Container  | Docker + Compose| Reproducible, isolated environment; one-command startup                         |
+| Layer      | Technology           | Reason                                                                          |
+|------------|----------------------|---------------------------------------------------------------------------------|
+| Backend    | Laravel 11           | Robust PHP framework with excellent ORM, validation, and REST API support       |
+| Database   | MariaDB 11           | Drop-in MySQL replacement; performant, open-source, Docker-friendly             |
+| Frontend   | Vanilla HTML/CSS/JS  | Lightweight, zero-build-step; fast execution; responsive with Dark/Light mode  |
+| Web Server | Nginx (Alpine)       | Fast, lightweight reverse proxy routing HTTP → PHP-FPM                         |
+| Container  | Docker + Docker Compose| Reproducible, isolated environment; one-command startup on port 8012           |
 
 ---
 
 ## 📋 Requirements Implemented
 
-### Core (Required)
+### Core Features
+- ✅ **GET /api/projects**: List all projects
+- ✅ **GET /api/projects/{id}**: Retrieve single project details
+- ✅ **POST /api/projects**: Create new project
+- ✅ **PUT /api/projects/{id}**: Update existing project
+- ✅ **DELETE /api/projects/{id}**: Delete project
+- ✅ **Frontend UI**: Complete management dashboard (create, edit, delete, view)
 
-- ✅ **GET** `/api/projects` — List all projects
-- ✅ **GET** `/api/projects/{id}` — Get a single project
-- ✅ **POST** `/api/projects` — Create a project
-- ✅ **PUT** `/api/projects/{id}` — Update a project
-- ✅ **DELETE** `/api/projects/{id}` — Delete a project
-- ✅ Frontend: Project list, create, edit, delete
-
-### Validation
+### Validation & Edge Cases
 - ✅ Client Name is required
 - ✅ Project Name is required
-- ✅ Status must be one of: Planning, In Progress, On Hold, Completed
-- ✅ Priority must be one of: Low, Medium, High
+- ✅ Status must be one of: `Planning`, `In Progress`, `On Hold`, `Completed`
+- ✅ Priority must be one of: `Low`, `Medium`, `High`
 - ✅ Due Date cannot be earlier than Start Date
-- ✅ Meaningful error messages returned on invalid requests (422 JSON responses)
+- ✅ Meaningful JSON error responses (422 Unprocessable Entity) for invalid requests
 
-### Bonus Features
-- ✅ Search by client name, project name, or description
+### Bonus Features Included
+- ✅ Search functionality (by client name, project name, or description)
 - ✅ Filter by Status
 - ✅ Filter by Priority
-- ✅ Sorting by any column (asc/desc)
-- ✅ Docker Setup (this file!)
+- ✅ Column Sorting (Ascending / Descending)
+- ✅ Light / Dark / System Mode Theme Switcher (persisted in `localStorage`)
+- ✅ Containerized Docker Setup (Laravel + MariaDB + Nginx on port 8012)
 
 ---
 
-## 🛠 Setup & Running
+## 🛠 Setup & How to Run the Application
 
 ### Prerequisites
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
 
 ### 1. Clone the repository
-
 ```bash
-git clone <your-repo-url>
-cd fds
+git clone https://github.com/FreeDirt/task-management-app.git
+cd task-management-app
 ```
 
-### 2. Build and start containers
-
+### 2. Run with Docker Compose
 ```bash
 docker compose up -d --build
 ```
+On first launch, Docker will:
+1. Build the PHP 8.4-FPM Alpine and Nginx container images.
+2. Spin up MariaDB 11 with health check validation.
+3. Automatically run database migrations.
+4. Automatically seed the database with all 12 sample projects from `test_data.json`.
 
-The first run will:
-- Build the PHP 8.3 + Nginx images
-- Start MariaDB (with health check)
-- Run database migrations automatically
-- Seed the database with 12 sample projects from `test_data.json`
-
-### 3. Open the application
-
-```
-http://localhost:8012
-```
-
-### 4. API Base URL
-
-```
-http://localhost:8012/api/projects
-```
+### 3. Access the Application
+- **Frontend Dashboard**: [http://localhost:8012](http://localhost:8012)
+- **REST API Base URL**: `http://localhost:8012/api/projects`
 
 ---
 
-## 🔧 Useful Commands
+## 💡 Assumptions Made
+
+1. **Environment Setup**: Default credentials for MariaDB container are pre-configured in `.env` and `docker-compose.yml` for local evaluation convenience.
+2. **Data Model**: `client_name` and `project_name` are non-empty strings. `status` defaults to `Planning` and `priority` to `Medium`.
+3. **Date Validation**: Start and due dates are optional, but if both are provided, `due_date` must be on or after `start_date`.
+4. **Auto Seeding**: Seeding runs automatically on container start if the `projects` table is empty so evaluators immediately see sample data.
+5. **No Authentication**: As specified in requirements, authentication was left optional to keep evaluation straightforward.
+
+---
+
+## 🔧 Useful Helper Commands (Makefile)
 
 ```bash
-# Start containers in background
-make up
-# or: docker compose up -d
-
-# Stop containers
-make down
-
-# Rebuild images from scratch
-make build
-
-# Open a shell inside the app container
-make shell
-
-# Run migrations manually
-make migrate
-
-# Re-seed the database
-make seed
-
-# Fresh migration + seed (⚠️ destroys all data)
-make fresh
-
-# View live logs
-make logs
+make up       # Start containers in background
+make down     # Stop and remove containers
+make build    # Rebuild containers from scratch
+make shell    # Access shell inside the app container
+make migrate  # Run database migrations manually
+make seed     # Seed database with sample data
+make fresh   # Wipe database, run migrations and seed from scratch
+make logs     # Tail container logs
 ```
 
 ---
 
 ## 📡 API Reference
 
-All responses follow this envelope:
-
+### Response Envelope
 ```json
 {
   "success": true,
@@ -126,123 +109,46 @@ All responses follow this envelope:
 }
 ```
 
-### GET /api/projects
-
-Query parameters:
-
-| Parameter        | Type   | Description                                      |
-|------------------|--------|--------------------------------------------------|
-| `search`         | string | Search client name, project name, description    |
-| `status`         | string | Filter by exact status value                     |
-| `priority`       | string | Filter by exact priority value                   |
-| `sort_by`        | string | Column to sort (default: `created_at`)           |
-| `sort_direction` | string | `asc` or `desc` (default: `desc`)                |
-
-### POST /api/projects / PUT /api/projects/{id}
-
-Request body (JSON):
-
-```json
-{
-  "client_name":  "Acme Corp",
-  "project_name": "Website Redesign",
-  "description":  "Optional description",
-  "status":       "Planning",
-  "priority":     "High",
-  "start_date":   "2026-06-01",
-  "due_date":     "2026-08-01"
-}
-```
-
-### Validation Error Response (422)
-
-```json
-{
-  "success": false,
-  "message": "Validation failed.",
-  "errors": {
-    "client_name": ["The client name field is required."],
-    "due_date": ["The due date field must be a date after or equal to start date."]
-  }
-}
-```
-
----
-
-## 🏗 Architecture
-
-```
-fds/
-├── app/                      # Laravel application
-│   ├── app/
-│   │   ├── Http/Controllers/Api/ProjectController.php
-│   │   └── Models/Project.php
-│   ├── database/
-│   │   ├── migrations/       # projects table migration
-│   │   └── seeders/          # 12 sample projects
-│   ├── resources/views/
-│   │   └── projects.blade.php  # Single-page frontend UI
-│   └── routes/
-│       ├── api.php           # REST API routes
-│       └── web.php           # Frontend route
-├── docker/
-│   ├── app/
-│   │   ├── Dockerfile        # PHP 8.3-FPM Alpine image
-│   │   ├── entrypoint.sh     # Auto-migrate + seed on startup
-│   │   └── php.ini
-│   └── nginx/
-│       └── default.conf      # Nginx virtual host
-├── docker-compose.yml        # Services: app, webserver, db
-├── Makefile                  # Convenience commands
-└── test_data.json            # Sample data (used in seeder)
-```
+### Endpoints
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/projects` | List projects (supports `search`, `status`, `priority`, `sort_by`, `sort_direction`) |
+| GET | `/api/projects/{id}` | Get single project by ID |
+| POST | `/api/projects` | Create a new project |
+| PUT | `/api/projects/{id}` | Update existing project |
+| DELETE | `/api/projects/{id}` | Delete a project |
 
 ---
 
 ## 💭 Technical Reflection
 
-### 1. Why this implementation approach?
+### 1. Why did you choose this implementation approach?
+Laravel 11 was selected for the backend due to its expressive Eloquent ORM, robust Request validation rules, and structured API routing capabilities. MariaDB was used as a reliable, production-ready relational database that pairs seamlessly with Laravel.
 
-Laravel was chosen for the backend because it provides battle-tested patterns for REST APIs (resourceful routing, Form Request validation, Eloquent ORM) with minimal boilerplate. MariaDB is used as the database engine — it is wire-compatible with MySQL and has excellent Docker support.
+For the frontend, vanilla JavaScript with HTML5/CSS3 was chosen over a heavy framework like React/Next.js. Since the app centers around single-page CRUD management, vanilla JS eliminates build step dependencies and bundler overhead while keeping page loads instantaneous.
 
-For the frontend, vanilla HTML/CSS/JS was deliberately chosen over a framework like React or Vue. Since this is a single-entity CRUD application, a JavaScript framework would introduce unnecessary build complexity. The entire UI fits in a single Blade view, making it easy to understand, maintain, and modify.
+### 2. What tradeoffs did you make?
+- **Vanilla JS vs. SPA Framework**: Kept the architecture clean and zero-build, but sacrifices standard component reusability found in React/Vue.
+- **Blade-served Frontend**: Served the single-page frontend directly through Laravel Blade to eliminate CORS complexity and simplify single-port (8012) deployment.
+- **Session/State in Browser**: Theme preferences and UI filters are handled client-side via `localStorage` and URL parameters rather than persisted user settings in DB.
 
-### 2. What tradeoffs were made?
+### 3. What would you improve if given additional time?
+- **Automated Testing Suite**: Add PHPUnit/Pest feature tests for API validation, search filtering, and CRUD operations.
+- **Pagination**: Implement server-side pagination for scaling to thousands of project records.
+- **Authentication & Authorization**: Integrate Laravel Sanctum for API token authentication and role-based permissions (e.g. Admin vs PM).
+- **Real-time Notifications**: Add WebSockets (Laravel Reverb) to update project lists across multiple open browser tabs in real-time.
 
-- **Vanilla JS over React/Vue**: Simpler toolchain at the cost of less component reusability. Appropriate given the scope.
-- **Blade view over SPA**: The frontend is server-rendered HTML shell with client-side API calls — a hybrid that avoids CORS configuration without sacrificing interactivity.
-- **No authentication**: Omitted as per the requirements (optional bonus). Adding it would involve Laravel Sanctum or Passport.
-- **Enum validation via Rule::in() vs DB enum**: PHP-level validation ensures clean error messages even before a DB constraint fires.
+### 4. What was the most challenging part of this assessment?
+Ensuring seamless initialization inside Docker where MariaDB container readiness can lag behind container startup. This was solved by adding MariaDB container health checks in `docker-compose.yml` along with a robust PDO retry loop in `docker/app/entrypoint.sh` before running migrations and seeders.
 
-### 3. What would you improve given more time?
+### 5. Did you use AI tools during development?
+**Yes.**
 
-- **Pagination**: For large datasets, add server-side pagination with a cursor or offset strategy.
-- **Unit & Feature Tests**: Add PHPUnit tests covering all API endpoints, validation edge cases, and seeder integrity.
-- **Authentication**: Add Laravel Sanctum for API token auth and a login UI.
-- **Real-time updates**: WebSocket or SSE so changes from one tab appear instantly in another.
-- **Optimistic UI updates**: Update the UI immediately on action, roll back if the API fails.
-- **Audit log**: Track who changed what and when.
+* **Which tools?**
+  Google Antigravity (Claude Sonnet 4.6 Thinking & Gemini 3.6 Flash).
 
-### 4. Most challenging part?
-
-Ensuring the entrypoint script is resilient — the MariaDB container reports healthy before it can actually accept connections, so a double-guard (compose `healthcheck` + PHP PDO retry loop) was needed.
-
-### 5. AI tools used?
-
-Yes — **Google Antigravity (Claude Sonnet 4.6 Thinking)** was used as a pair programming assistant throughout the assessment. It helped with:
-- Scaffolding the Laravel application structure
-- Writing the Dockerfile and docker-compose.yml configuration
-- Building the frontend UI with animations and responsive design
-- Structuring validation logic and API response envelopes
-
-All generated code was reviewed, understood, and verified for correctness.
-
----
-
-## 📦 Docker Services
-
-| Service    | Container   | Internal Port | External Port |
-|------------|-------------|--------------|--------------|
-| PHP-FPM    | fds_app     | 9000         | —            |
-| Nginx      | fds_nginx   | 80           | **8012**     |
-| MariaDB    | fds_db      | 3306         | 33060        |
+* **How were they used?**
+  - Scaffolding Laravel 11 structure, API Controller logic, and Form Validation rules.
+  - Designing and styling the dark/light/system theme dashboard UI with CSS variables.
+  - Writing Docker Compose, Nginx, and PHP 8.4-FPM container configurations.
+  - Debugging container PHP version compatibility and fine-tuning git remote configurations.
