@@ -1,0 +1,10 @@
+.git
+.gitignore
+*.md
+docker-compose.yml
+docker-compose.override.yml
+Makefile
+app/vendor
+app/node_modules
+app/storage/logs/*.log
+app/.env.example

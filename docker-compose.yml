@@ -1,0 +1,64 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    container_name: fds_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./app:/var/www/html
+      - ./docker/app/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - fds_network
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+
+  webserver:
+    image: nginx:alpine
+    container_name: fds_nginx
+    restart: unless-stopped
+    ports:
+      - "8012:80"
+    volumes:
+      - ./app:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - fds_network
+
+  db:
+    image: mariadb:11
+    container_name: fds_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: fds_db
+      MYSQL_USER: fds_user
+      MYSQL_PASSWORD: fds_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - fds_dbdata:/var/lib/mysql
+    ports:
+      - "33060:3306"
+    networks:
+      - fds_network
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  fds_network:
+    driver: bridge
+
+volumes:
+  fds_dbdata:
+    driver: local

@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker runtime data (not source)
+# (docker-compose.yml and docker/ config ARE committed)
+
+# Editor
+.vscode
+.idea
+.cursor
+
+# Laravel specifics (handled by app/.gitignore, but belt-and-suspenders)
+app/vendor/
+app/node_modules/
+app/.env
+app/storage/logs/*.log
+app/bootstrap/cache/*.php
+app/public/build/
+app/public/hot
+app/public/storage
+app/.phpunit.result.cache
+app/.phpunit.cache
+app/database/database.sqlite
