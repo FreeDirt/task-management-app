@@ -18,7 +18,7 @@
 
 ---
 
-## 📋 Requirements Implemented
+## 📋 Features Implemented
 
 ### Core Features
 - ✅ **GET /api/projects**: List all projects
@@ -61,11 +61,9 @@ cd task-management-app
 ```bash
 docker compose up -d --build
 ```
-On first launch, Docker will:
-1. Build the PHP 8.4-FPM Alpine and Nginx container images.
-2. Spin up MariaDB 11 with health check validation.
-3. Automatically run database migrations.
-4. Automatically seed the database with all 12 sample projects from `test_data.json`.
+
+> ⚡ **Sample Data is Seeded Automatically!**  
+> You do **NOT** need to manually run a seeder command. The container's startup entrypoint automatically detects an empty database, runs migrations, and populates all 12 sample projects from `test_data.json`.
 
 ### 3. Access the Application
 - **Frontend Dashboard**: [http://localhost:8012](http://localhost:8012)
@@ -78,23 +76,23 @@ On first launch, Docker will:
 1. **Environment Setup**: Default credentials for MariaDB container are pre-configured in `.env` and `docker-compose.yml` for local evaluation convenience.
 2. **Data Model**: `client_name` and `project_name` are non-empty strings. `status` defaults to `Planning` and `priority` to `Medium`.
 3. **Date Validation**: Start and due dates are optional, but if both are provided, `due_date` must be on or after `start_date`.
-4. **Auto Seeding**: Seeding runs automatically on container start if the `projects` table is empty so evaluators immediately see sample data.
-5. **No Authentication**: As specified in requirements, authentication was left optional to keep evaluation straightforward.
+4. **Automatic Data Seeding**: Database seeding runs automatically when containers start up so evaluators immediately see full sample project data upon opening `http://localhost:8012`.
+5. **No Authentication**: Authentication was left optional to keep evaluation straightforward.
 
 ---
 
-## 🔧 Useful Helper Commands (Makefile)
+## 🔧 Useful Helper Commands (Makefile & Manual Commands)
 
-```bash
-make up       # Start containers in background
-make down     # Stop and remove containers
-make build    # Rebuild containers from scratch
-make shell    # Access shell inside the app container
-make migrate  # Run database migrations manually
-make seed     # Seed database with sample data
-make fresh   # Wipe database, run migrations and seed from scratch
-make logs     # Tail container logs
-```
+| Action | Makefile Command | Raw Docker Command |
+|--------|------------------|--------------------|
+| Start containers | `make up` | `docker compose up -d` |
+| Stop containers | `make down` | `docker compose down` |
+| Rebuild containers | `make build` | `docker compose build --no-cache` |
+| Access app container shell | `make shell` | `docker exec -it fds_app sh` |
+| Run migrations | `make migrate` | `docker exec fds_app php artisan migrate` |
+| Re-seed sample data | `make seed` | `docker exec fds_app php artisan db:seed` |
+| Wipe & re-seed from scratch | `make fresh` | `docker exec fds_app php artisan migrate:fresh --seed` |
+| View logs | `make logs` | `docker compose logs -f` |
 
 ---
 
